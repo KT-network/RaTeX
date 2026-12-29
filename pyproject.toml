@@ -6,7 +6,7 @@ build-backend = "maturin"
 name = "ratex-py"
 version = "0.1.9"
 description = "Python bindings for RaTeX — KaTeX-compatible math rendering in pure Rust"
-requires-python = ">=3.9"
+requires-python = ">=3.8"
 license = { text = "MIT" }
 readme = "README.md"
 # authors = ""  # TODO

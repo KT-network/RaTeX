@@ -14,10 +14,12 @@ PyO3 bindings for **RaTeX**, a fast, lightweight, feature-complete LaTeX math re
 
 ## Installation
 
-Install from source (requires Rust toolchain):
+Requires Python 3.8 or newer. Windows x64 wheels are built and tested with CPython 3.8 and 3.10 on the support-python-38 branch.
+
+Install from the repository root with a Rust toolchain:
 
 ```bash
-pip install src/RaTeX/
+python -m pip install .
 ```
 
 Or as part of the full dsport stack:
