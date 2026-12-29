@@ -1,0 +1,53 @@
+name: Windows Python wheels
+
+on:
+  push:
+    branches: [add-ratex-py]
+    paths:
+      - '.github/workflows/python-windows.yml'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'pyproject.toml'
+      - 'fonts/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release wheel
+        run: python -m pip wheel --no-deps --wheel-dir dist .
+      - name: Install built wheel
+        run: python -m pip install --no-index --find-links dist ratex-py
+      - name: Check rendering
+        shell: python
+        run: |
+          import json
+          import ratex_py
+          formula = r"\frac{1}{2}"
+          ratex_py.check(formula)
+          assert "<svg" in ratex_py.render_svg(formula)
+          assert bytes(ratex_py.render_png(formula)).startswith(b"\x89PNG\r\n\x1a\n")
+          assert bytes(ratex_py.render_pdf(formula)).startswith(b"%PDF-")
+          assert json.loads(ratex_py.render_display_list(formula))["width"] > 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ratex-py-win-amd64-${{ matrix.python }}
+          path: dist/*.whl
+          if-no-files-found: error
